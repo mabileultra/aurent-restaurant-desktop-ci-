@@ -125,6 +125,16 @@ app:
     default-lang: uz
     default-type: 2
     search-type: 1
+  didox:
+    enabled: ${DIDOX_ENABLED:false}
+    base-url: ${DIDOX_BASE_URL:https://testapi3.didox.uz}
+    partner-token: ${DIDOX_PARTNER_TOKEN:}
+    connect-timeout-ms: ${DIDOX_CONNECT_TIMEOUT_MS:8000}
+    read-timeout-ms: ${DIDOX_READ_TIMEOUT_MS:20000}
+    user-key-ttl-minutes: ${DIDOX_USER_KEY_TTL_MINUTES:360}
+    autosync-enabled: ${DIDOX_AUTOSYNC_ENABLED:false}
+    autosync-cron: ${DIDOX_AUTOSYNC_CRON:0 */15 * * * *}
+    autosync-max-companies: ${DIDOX_AUTOSYNC_MAX_COMPANIES:50}
   marking-validation:
     url: ${MARKING_VALIDATION_URL:https://tasnif.soliq.uz/api/cl-api/marking/validation-onkm}
     username: ${MARKING_VALIDATION_USERNAME:}

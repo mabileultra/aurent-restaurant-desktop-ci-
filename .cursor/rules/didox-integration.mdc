@@ -1,0 +1,54 @@
+---
+description: Didox → Aurent integration invariants (ЭСФ inbox, приход, подпись)
+globs: web-backend/**/didox/**,pharmacy-service/**/didox/**,aurent-frontend/**/didox/**,aurent-frontend/**/eimzo/**
+---
+
+# Didox → Aurent (invariants)
+
+## Scope
+
+Didox connection + inbox are **company-wide** (`web-backend` `integrations/didox`).
+
+**Catalogs are NOT shared:** pharmacy / grocery / restaurant each have their own product catalog. Accept must pick `storeId` → vertical → that catalog writer + that StockReceipt. Never write Didox lines into a single global product table.
+
+| Layer | Shared? |
+|---|---|
+| Connection / user-key / inbox JSON | Yes (company) |
+| Product card create/match | No (vertical catalog) |
+| Receipt POSTED → stock | No (vertical warehouse) |
+
+## Three separate operations (never mix)
+
+| Operation | Meaning | Must NOT |
+|---|---|---|
+| Sync / inbox | Fetch ЭСФ JSON from Didox API | Create stock movements |
+| Accept → receipt | Create DRAFT `StockReceipt`, later POSTED | Auto-POST because ЭСФ arrived |
+| Legal sign | Sign/reject in Didox via E-IMZO | Be required for DRAFT creation in MVP unless product says so |
+
+Didox document status and Aurent receipt status are **independent** columns/entities.
+
+## Data rules
+
+- Source for integration path: **Didox API JSON only** (`GET /v1/documents/{id}`). No Excel/PDF in this path.
+- Persist **original JSON** + metadata on inbox document.
+- Idempotent sync: unique `(companyId, didoxDocId)` — repeat sync must not create a second inbox row.
+- Stock only via existing pharmacy `StockReceipt` **DRAFT → POSTED** (lots/movements unchanged).
+- Reuse existing catalog match + `UzInvoiceJsonParser` / import confirm — do not fork a parallel warehouse import.
+
+## E-IMZO / secrets
+
+- Private key **never** leaves the client PC. Browser ↔ `wss://127.0.0.1:64443` only.
+- Backend receives signature / timestamp result and calls Didox with `Partner-Authorization` + `user-key`.
+- Partner token = platform secret (`app.didox.partner-token`). User-key = per-company connection row.
+- Stock path: use the **vertical** StockReceipt (pharmacy / grocery / restaurant), not one shared writer.
+
+## Tenancy
+
+- Connection is **company-scoped** (`companyId` + TIN from `companies.tin`).
+- Accept requires explicit `storeId` (multi-store safe).
+- Link tables: inbox ↔ receipt; signature ops separate.
+
+## Phases
+
+0 access → 1 connection (E-IMZO) → 2 inbox → 3 preview/match → 4 DRAFT/POSTED → 5 legal sign → 6 autosync.  
+Do not start phase N+1 tables/APIs until phase N acceptance criteria pass. Autosync only after manual sync proven.

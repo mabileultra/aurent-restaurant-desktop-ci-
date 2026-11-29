@@ -96,4 +96,41 @@ class UzInvoiceJsonParserTest {
         assertTrue(UzInvoiceJsonParser.looksLikeJson("{ \"a\": 1 }".getBytes(StandardCharsets.UTF_8)));
         assertFalse(UzInvoiceJsonParser.looksLikeJson("<html>".getBytes(StandardCharsets.UTF_8)));
     }
+
+    @Test
+    void parsesDidoxPartnerProductListLowercase() {
+        String json = """
+            {
+              "data": {
+                "json": {
+                  "sellertin": "310529901",
+                  "seller": { "name": "DIDOX TECH", "tin": "310529901" },
+                  "productlist": {
+                    "hasvat": true,
+                    "deliverysumwithvat": 1.12,
+                    "products": [
+                      {
+                        "name": "тест",
+                        "barcode": "",
+                        "catalogcode": "10713007001000000",
+                        "packagename": "кубический метр",
+                        "count": "1",
+                        "summa": "1",
+                        "deliverysum": 1,
+                        "vatrate": 12,
+                        "deliverysumwithvat": "1.12"
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+            """;
+        List<Map<String, String>> rows = parser.parse(json.getBytes(StandardCharsets.UTF_8));
+        assertEquals(1, rows.size());
+        assertEquals("тест", rows.get(0).get("name"));
+        assertEquals("10713007001000000", rows.get(0).get("ikpu"));
+        assertEquals("1", rows.get(0).get("stock_quantity"));
+        assertEquals("1.12", rows.get(0).get("selling_price"));
+    }
 }

@@ -1,0 +1,35 @@
+---
+description: Locked Didox rollout phases (company-wide, not pharmacy-only)
+globs: web-backend/**/didox/**,pharmacy-service/**/didox/**,.cursor/rules/didox*.mdc
+---
+
+# Didox phase plan (approved)
+
+## Placement (locked)
+
+- **Connection / E-IMZO / inbox** → `web-backend` `com.pos.integrations.didox` (company-scoped, all verticals).
+- **Accept → warehouse** → per vertical later (pharmacy / grocery / restaurant StockReceipt).
+- Do **not** put Didox connection into `pharmacy-service` or Multikassa/ASL packages.
+
+## Corrections locked
+
+| Phase | Decision |
+|---|---|
+| 0 Access | Mandatory (test+prod partner token, Origin for E-IMZO) |
+| 1 E-IMZO | Connect on client PC; API under `/admin/companies/{id}/didox` |
+| 2 Inbox | Store original JSON + metadata (company-wide) |
+| 3 Preview | Existing product match per vertical |
+| 4 Receipt | DRAFT → POSTED only in that vertical |
+| 5 Sign | Separate transaction + status |
+| 6 Autosync | After manual sync works (done) |
+
+## Target tables (create by phase)
+
+| Table | First phase | DB |
+|---|---|---|
+| `didox_connections` | 1 | pos_db (web-backend) |
+| `didox_inbox_documents` | 2 | pos_db |
+| `didox_inbox_items` | 2 | pos_db |
+| `didox_sync_history` | 2 | pos_db |
+| `didox_document_receipts` | 4 (done) | pos_db (+ vertical receipt id) |
+| `didox_signature_operations` | 5 (done) | pos_db |

@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        https://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.20.xsd">
+
+    <changeSet id="pos-660-didox-document-receipts" author="pos">
+        <createTable tableName="didox_document_receipts">
+            <column name="id" type="UUID">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="company_id" type="INT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="inbox_document_id" type="UUID">
+                <constraints nullable="false"/>
+            </column>
+            <column name="store_id" type="INT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="vertical" type="VARCHAR(32)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="receipt_id" type="UUID">
+                <constraints nullable="false"/>
+            </column>
+            <column name="receipt_number" type="VARCHAR(64)"/>
+            <column name="receipt_status" type="VARCHAR(32)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="created_at" type="TIMESTAMPTZ">
+                <constraints nullable="false"/>
+            </column>
+            <column name="created_by_user_id" type="UUID"/>
+        </createTable>
+        <addUniqueConstraint
+            tableName="didox_document_receipts"
+            columnNames="inbox_document_id"
+            constraintName="uk_didox_doc_receipt_inbox"/>
+        <addForeignKeyConstraint
+            baseTableName="didox_document_receipts"
+            baseColumnNames="company_id"
+            referencedTableName="companies"
+            referencedColumnNames="id"
+            constraintName="fk_didox_doc_receipt_company"/>
+        <addForeignKeyConstraint
+            baseTableName="didox_document_receipts"
+            baseColumnNames="inbox_document_id"
+            referencedTableName="didox_inbox_documents"
+            referencedColumnNames="id"
+            constraintName="fk_didox_doc_receipt_inbox"/>
+        <createIndex indexName="idx_didox_doc_receipt_company" tableName="didox_document_receipts">
+            <column name="company_id"/>
+            <column name="created_at"/>
+        </createIndex>
+    </changeSet>
+
+</databaseChangeLog>

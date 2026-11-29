@@ -1,0 +1,32 @@
+---
+description: Didox Phase 6 autosync + badge UX
+globs: web-backend/**/didox/**,aurent-frontend/**/didox/**
+---
+
+# TZ: Didox Phase 6 — Autosync + UX
+
+## Goal
+
+Фоновый sync входящих + badge «N новых» + явный `NEEDS_REAUTH`. Без auto-accept / auto-sign.
+
+## Autosync
+
+- Cron: `app.didox.autosync-cron` (default каждые 15 мин), gate `app.didox.autosync-enabled`.
+- Только connections `ACTIVE` с user-key; skip `NEEDS_REAUTH` / `DISABLED`.
+- На 401/403 / session expired → `NEEDS_REAUTH` (как manual sync).
+- `triggeredByUserId` = null для cron runs.
+
+## Summary API
+
+`GET /admin/companies/{companyId}/didox/inbox/summary`  
+→ `{ newCount, needsReauth, connectionStatus }`
+
+## FE
+
+- Badge на кнопке Didox (число NEW).
+- Toast при росте `newCount` (опциональный poll на Stores).
+- Модалка: баннер reconnect при `NEEDS_REAUTH`.
+
+## Must NOT
+
+- Auto Accept / auto Sign / invent stock movements from cron.

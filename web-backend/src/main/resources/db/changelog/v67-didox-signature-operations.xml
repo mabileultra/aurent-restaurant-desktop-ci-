@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        https://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.20.xsd">
+
+    <changeSet id="pos-670-didox-signature-operations" author="pos">
+        <createTable tableName="didox_signature_operations">
+            <column name="id" type="UUID">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="company_id" type="INT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="inbox_document_id" type="UUID">
+                <constraints nullable="false"/>
+            </column>
+            <column name="didox_doc_id" type="VARCHAR(64)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="operation" type="VARCHAR(16)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="status" type="VARCHAR(16)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="comment" type="VARCHAR(1000)"/>
+            <column name="error_message" type="VARCHAR(1000)"/>
+            <column name="created_at" type="TIMESTAMPTZ">
+                <constraints nullable="false"/>
+            </column>
+            <column name="created_by_user_id" type="UUID"/>
+        </createTable>
+        <addForeignKeyConstraint
+            baseTableName="didox_signature_operations"
+            baseColumnNames="company_id"
+            referencedTableName="companies"
+            referencedColumnNames="id"
+            constraintName="fk_didox_sig_company"/>
+        <addForeignKeyConstraint
+            baseTableName="didox_signature_operations"
+            baseColumnNames="inbox_document_id"
+            referencedTableName="didox_inbox_documents"
+            referencedColumnNames="id"
+            constraintName="fk_didox_sig_inbox"/>
+        <createIndex indexName="idx_didox_sig_inbox" tableName="didox_signature_operations">
+            <column name="inbox_document_id"/>
+            <column name="created_at"/>
+        </createIndex>
+        <createIndex indexName="idx_didox_sig_company" tableName="didox_signature_operations">
+            <column name="company_id"/>
+            <column name="created_at"/>
+        </createIndex>
+    </changeSet>
+
+</databaseChangeLog>

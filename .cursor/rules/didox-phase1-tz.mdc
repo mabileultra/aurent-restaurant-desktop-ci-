@@ -1,0 +1,33 @@
+---
+description: Cursor-ready TZ — Didox Phase 1 connection (company-wide web-backend)
+globs: web-backend/**/didox/**,aurent-frontend/**/didox/**,aurent-frontend/**/eimzo/**
+---
+
+# TZ: Didox Phase 1 — Подключение организации (общее)
+
+## Goal
+
+Любая компания (аптека / продукт / ресторан) подключает Didox через E-IMZO. Backend — **web-backend**, не pharmacy-service.
+
+## API
+
+`/admin/companies/{companyId}/didox/connection`  
+`/admin/companies/{companyId}/didox/auth/timestamp`  
+`/admin/companies/{companyId}/didox/auth/login`  
+`DELETE …/connection`
+
+Tenant: `TenantAccessSupport.assertCanAccessCompany`. TIN must match `companies.tin` when set.
+
+## Config
+
+`app.didox.*` / `DIDOX_ENABLED`, `DIDOX_PARTNER_TOKEN`, `DIDOX_BASE_URL` on **backend** service.
+
+## FE
+
+Both `web-frontend` and `pharmacy-frontend`: company card → Didox modal → same admin API.
+
+## Must NOT
+
+- Pharmacy-only Didox connection module.
+- Inbox/receipt tables in phase 1.
+- E-IMZO on server.

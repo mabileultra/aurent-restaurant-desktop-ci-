@@ -1,0 +1,25 @@
+---
+description: Didox Phase 2 inbox TZ (company-wide JSON sync)
+globs: web-backend/**/didox/**,aurent-frontend/**/didox/**
+---
+
+# TZ: Didox Phase 2 — Inbox
+
+## Goal
+
+Ручной sync входящих ЭСФ → сохранить original JSON + meta. Без accept / без каталога / без склада.
+
+## API
+
+`POST /admin/companies/{companyId}/didox/inbox/sync`  
+`GET  /admin/companies/{companyId}/didox/inbox`  
+`GET  /admin/companies/{companyId}/didox/inbox/{id}`
+
+## Tables
+
+`didox_inbox_documents` (unique companyId+didoxDocId), `didox_sync_history`.
+
+## Must NOT
+
+- Auto-POST receipt, create products, legal sign, autosync cron.
+- Write into pharmacy/grocery catalog in this phase.

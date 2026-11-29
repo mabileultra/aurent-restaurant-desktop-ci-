@@ -235,14 +235,17 @@ public class UzInvoiceJsonParser {
             "barcode", "bar_code", "ean", "shtrixCode", "shtrix_code", "internalCode"
         );
         String unit = firstText(item,
-            "unit", "unitOfMeasure", "unit_of_measure", "measurement_unit", "measure", "olchov", "uom"
+            "unit", "unitOfMeasure", "unit_of_measure", "measurement_unit", "measure", "olchov", "uom",
+            "packagename", "packageName", "package_name"
         );
         // Never treat monetary "amount"/sum as qty — that put unit price into stock_quantity.
         String qty = firstText(item,
             "quantity", "qty", "volume", "miqdor", "count", "product_count"
         );
+        // Didox Partner JSON: summa / deliverysum (unit net), deliverysumwithvat (line gross).
         String price = firstText(item,
-            "price", "unitPrice", "unit_price", "sellingPrice", "selling_price", "narx", "cost"
+            "price", "unitPrice", "unit_price", "sellingPrice", "selling_price", "narx", "cost",
+            "summa", "deliverySum", "deliverysum", "delivery_sum"
         );
         if (!StringUtils.hasText(price)) {
             price = firstText(item, "delivery_cost", "deliveryCost");
@@ -251,7 +254,7 @@ public class UzInvoiceJsonParser {
         String lineTotalWithVat = firstText(item,
             "totalWithVat", "total_with_vat", "deliveryCostWithVat", "delivery_cost_with_vat",
             "sumWithVat", "sum_with_vat", "amountWithVat", "amount_with_vat",
-            "deliverysumwithvat", "totalVatInclusive", "total_vat_inclusive"
+            "deliverysumwithvat", "deliverySumWithVat", "totalVatInclusive", "total_vat_inclusive"
         );
         String vat = firstVat(item);
         return UzInvoiceProductRowMapper.toCatalogRow(

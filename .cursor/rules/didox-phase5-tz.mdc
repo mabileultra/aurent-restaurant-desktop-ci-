@@ -1,0 +1,33 @@
+---
+description: Didox Phase 5 legal sign / reject (E-IMZO)
+globs: web-backend/**/didox/**,aurent-frontend/**/didox/**
+---
+
+# TZ: Didox Phase 5 — Legal sign / reject
+
+## Goal
+
+Юр. принятие или отказ ЭСФ **в Didox** через E-IMZO. Отдельно от warehouse Accept (фаза 4). Ключ не покидает клиент.
+
+## Incoming SIGN flow
+
+1. `GET …/inbox/{id}/sign/challenge` → `{ documentBase64, toSign }`
+2. Client: E-IMZO `create_pkcs7(documentBase64)` → timestamp (existing)
+3. `POST …/inbox/{id}/sign` `{ signature }` (timestamped) → server `dsvs/signature/join(toSign, signature)` → Didox `POST /v1/documents/{id}/sign`
+
+## REJECT flow
+
+1. `POST …/inbox/{id}/reject/challenge` `{ comment }` → `{ dataToSign }` (base64)
+2. Client: E-IMZO sign + timestamp
+3. `POST …/inbox/{id}/reject` `{ signature, comment }` → Didox `POST /v1/documents/{id}/reject`
+
+## Persistence
+
+`didox_signature_operations` (SIGN|REJECT, SUCCESS|FAILED).  
+Inbox: SIGN success → `SIGNED` (если ещё не `ACCEPTED`); REJECT → `REJECTED`.  
+Warehouse receipt **не** трогаем.
+
+## Must NOT
+
+- Require sign for Accept / require Accept for sign.
+- Private key on server; autosync; invent Excel path.

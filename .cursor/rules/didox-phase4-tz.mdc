@@ -1,0 +1,31 @@
+---
+description: Didox Phase 4 Accept → vertical receipt
+globs: web-backend/**/didox/**,pharmacy-service/**/didox/**,aurent-frontend/**/didox/**
+---
+
+# TZ: Didox Phase 4 — Accept
+
+## Goal
+
+Пользователь явно принимает ЭСФ → приход в каталог **вертикали склада**. Sync ≠ Accept. Без юр. подписи (фаза 5).
+
+## API
+
+`POST /admin/companies/{companyId}/didox/inbox/{inboxId}/accept`  
+Body: `{ "storeId": N }`
+
+## Vertical
+
+| Store | Поведение |
+|---|---|
+| PHARMACY | Internal → pharmacy-service: DRAFT + lines (createIfMissing) |
+| else (grocery/…) | web-backend: create/match products + StockReceipt **POSTED** (как обычный импорт) |
+
+## Persistence
+
+`didox_document_receipts`: inbox → receiptId / receiptNumber / vertical / storeId.  
+Inbox `aurent_status` → `ACCEPTED`. Повторный accept — идемпотентно вернуть связь.
+
+## Must NOT
+
+- Авто-accept из sync, юр. подпись Didox, Excel-only path, смешивать pharmacy/grocery каталоги.

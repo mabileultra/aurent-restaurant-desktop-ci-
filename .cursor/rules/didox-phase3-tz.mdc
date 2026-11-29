@@ -1,0 +1,26 @@
+---
+description: Didox Phase 3 preview TZ (lines + store + vertical match)
+globs: web-backend/**/didox/**,aurent-frontend/**/didox/**
+---
+
+# TZ: Didox Phase 3 — Preview
+
+## Goal
+
+Показать позиции ЭСФ из `raw_json`, выбрать `storeId`, сопоставить с каталогом **вертикали склада**. Без создания товаров и без прихода.
+
+## API
+
+`GET /admin/companies/{companyId}/didox/inbox/{inboxId}/preview?storeId=`
+
+## Match
+
+| Store businessType | Match |
+|---|---|
+| PHARMACY | Lines only; `PENDING_PHARMACY` (каталог pharmacy-service на accept) |
+| else (grocery/…) | Barcode/IKPU via grocery `ProductByScanVariantsFinder`; skip pharmacy products |
+
+## Must NOT
+
+- Create products, DRAFT receipt, legal sign, autosync.
+- Match pharmacy store against grocery catalog.
