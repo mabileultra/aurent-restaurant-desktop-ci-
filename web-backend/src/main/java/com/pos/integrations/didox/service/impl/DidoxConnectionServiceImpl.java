@@ -46,7 +46,14 @@ public class DidoxConnectionServiceImpl implements DidoxConnectionService {
         return repository.findByCompanyId(id)
             .filter(row -> !DidoxConnectionStatus.DISABLED.equals(row.getStatus()))
             .map(this::toResponse)
-            .orElseGet(DidoxConnectionResponse::disconnected);
+            .orElseGet(() -> disconnectedWithCompanyTin(id));
+    }
+
+    private DidoxConnectionResponse disconnectedWithCompanyTin(Integer companyId) {
+        String tin = companyRepository.findById(companyId)
+            .map(Company::getTin)
+            .orElse(null);
+        return new DidoxConnectionResponse(false, null, tin, null, null, null, false);
     }
 
     @Override

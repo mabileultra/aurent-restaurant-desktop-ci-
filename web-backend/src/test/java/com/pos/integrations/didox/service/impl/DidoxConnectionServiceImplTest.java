@@ -59,9 +59,14 @@ class DidoxConnectionServiceImplTest {
 
     @Test
     void getConnectionDisconnectedWhenMissing() {
+        Company company = new Company();
+        company.setId(10);
+        company.setTin("207119963");
         when(repository.findByCompanyId(10)).thenReturn(Optional.empty());
+        when(companyRepository.findById(10)).thenReturn(Optional.of(company));
         DidoxConnectionResponse res = service.getConnection(10);
         assertFalse(res.connected());
+        assertEquals("207119963", res.tin());
         verify(tenantAccess).assertCanAccessCompany(10);
     }
 
