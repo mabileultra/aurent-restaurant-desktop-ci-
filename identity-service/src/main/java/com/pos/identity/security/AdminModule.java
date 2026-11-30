@@ -47,6 +47,8 @@ public enum AdminModule {
     STOCK_INVENTORIES("stockInventories", "stock", Set.of("ADMIN", "MANAGER")),
     STOCK_TRANSFERS("stockTransfers", "stock", Set.of("ADMIN", "MANAGER")),
     STORES("stores", "settings", Set.of("ADMIN")),
+    DIDOX_INBOX("didoxInbox", "settings", Set.of("ADMIN", "MANAGER")),
+    DIDOX_SETTINGS("didoxSettings", "settings", Set.of("ADMIN", "MANAGER")),
     RESTAURANT_FLOOR("restaurantFloor", "restaurant", Set.of("ADMIN", "MANAGER")),
     /** Guest bill button. Off for waiter until granted on the access screen. */
     RESTAURANT_REQUEST_BILL("restaurantRequestBill", "restaurant", Set.of("ADMIN", "MANAGER", "CASHIER")),

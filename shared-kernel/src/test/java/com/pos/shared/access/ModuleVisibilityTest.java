@@ -33,6 +33,8 @@ class ModuleVisibilityTest {
         assertTrue(ModuleVisibility.visible("reportsPriceRegistry", "PHARMACY"));
         assertTrue(ModuleVisibility.visible("reportsDrugRegistry", "PHARMACY"));
         assertTrue(ModuleVisibility.visible("financeDashboard", "PHARMACY"));
+        assertTrue(ModuleVisibility.visible("didoxInbox", "PHARMACY"));
+        assertTrue(ModuleVisibility.visible("didoxSettings", "PHARMACY"));
         assertFalse(ModuleVisibility.visible("categories", "PHARMACY"));
         assertFalse(ModuleVisibility.visible("products", "PHARMACY"));
         assertFalse(ModuleVisibility.visible("scalesStation", "PHARMACY"));

@@ -94,6 +94,8 @@ public final class ModuleVisibility {
         "financeCategories",
         "financeSync",
         "stores",
+        "didoxInbox",
+        "didoxSettings",
         "usersList",
         "usersPrinterSettings",
         "usersBrandingSettings",

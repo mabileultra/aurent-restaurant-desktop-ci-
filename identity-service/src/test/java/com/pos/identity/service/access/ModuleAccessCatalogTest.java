@@ -35,5 +35,7 @@ class ModuleAccessCatalogTest {
         assertFalse(ids.contains("platformSecurity"));
         assertTrue(ids.contains("platformCompanies"));
         assertTrue(ids.contains("dashboard"));
+        assertTrue(ids.contains("didoxInbox"));
+        assertTrue(ids.contains("didoxSettings"));
     }
 }

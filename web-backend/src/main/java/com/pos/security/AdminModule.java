@@ -43,6 +43,8 @@ public enum AdminModule {
     STOCK_INVENTORIES("stockInventories", "stock", Set.of("ADMIN", "MANAGER")),
     STOCK_TRANSFERS("stockTransfers", "stock", Set.of("ADMIN", "MANAGER")),
     STORES("stores", "settings", Set.of("ADMIN")),
+    DIDOX_INBOX("didoxInbox", "settings", Set.of("ADMIN", "MANAGER")),
+    DIDOX_SETTINGS("didoxSettings", "settings", Set.of("ADMIN", "MANAGER")),
     USERS_LIST("usersList", "settings", Set.of("ADMIN")),
     USERS_PRINTER_SETTINGS("usersPrinterSettings", "settings", Set.of("ADMIN")),
     USERS_BRANDING_SETTINGS("usersBrandingSettings", "settings", Set.of("ADMIN")),
