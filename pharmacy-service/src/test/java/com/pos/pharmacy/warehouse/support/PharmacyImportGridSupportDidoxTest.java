@@ -12,7 +12,7 @@ class PharmacyImportGridSupportDidoxTest {
 
     @Test
     void findsMergedDidoxHeaderAndSkipsIndexRow() {
-        PharmacyImportGridSupport support = new PharmacyImportGridSupport(null, null);
+        PharmacyImportGridSupport support = new PharmacyImportGridSupport(null, null, null);
         List<List<String>> grid = List.of(
             List.of("Hisob-faktura IS-00008429"),
             List.of(
@@ -39,7 +39,7 @@ class PharmacyImportGridSupportDidoxTest {
 
     @Test
     void guessesRolesAfterJoiningExcelWrapHeader() {
-        PharmacyImportGridSupport support = new PharmacyImportGridSupport(null, null);
+        PharmacyImportGridSupport support = new PharmacyImportGridSupport(null, null, null);
         List<List<String>> joined = DidoxSpreadsheetHeaderJoiner.apply(List.of(
             List.of(
                 "№ Маҳсулот номи (хизматлар)", "Маркировка",

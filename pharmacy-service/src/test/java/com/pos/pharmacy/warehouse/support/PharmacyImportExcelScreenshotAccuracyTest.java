@@ -28,7 +28,8 @@ class PharmacyImportExcelScreenshotAccuracyTest {
 
         PharmacyImportGridSupport support = new PharmacyImportGridSupport(
             new UzInvoicePdfParser(new UzInvoiceSpreadsheetParser()),
-            new UzInvoiceSpreadsheetParser()
+            new UzInvoiceSpreadsheetParser(),
+            null
         );
         var file = new MockMultipartFile("f", "didox-excel-screenshot.xls", "application/vnd.ms-excel", bytes);
         List<List<String>> grid = support.readGrid(file);

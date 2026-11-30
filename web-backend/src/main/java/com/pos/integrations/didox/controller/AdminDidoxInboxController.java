@@ -3,12 +3,14 @@ package com.pos.integrations.didox.controller;
 import com.pos.config.openapi.StandardApiResponses;
 import com.pos.integrations.didox.dto.DidoxAcceptRequest;
 import com.pos.integrations.didox.dto.DidoxAcceptResponse;
+import com.pos.integrations.didox.dto.DidoxCompleteAcceptRequest;
 import com.pos.integrations.didox.dto.DidoxInboxDetailResponse;
 import com.pos.integrations.didox.dto.DidoxInboxDocumentResponse;
 import com.pos.integrations.didox.dto.DidoxInboxPreviewResponse;
 import com.pos.integrations.didox.dto.DidoxInboxSummaryResponse;
 import com.pos.integrations.didox.dto.DidoxSyncResultResponse;
 import com.pos.integrations.didox.service.DidoxInboxAcceptService;
+import com.pos.integrations.didox.service.DidoxInboxCompleteAcceptService;
 import com.pos.integrations.didox.service.DidoxInboxPreviewService;
 import com.pos.integrations.didox.service.DidoxInboxService;
 import com.pos.integrations.didox.service.DidoxInboxSummaryService;
@@ -42,6 +44,7 @@ public class AdminDidoxInboxController {
     private final DidoxInboxService didoxInboxService;
     private final DidoxInboxPreviewService didoxInboxPreviewService;
     private final DidoxInboxAcceptService didoxInboxAcceptService;
+    private final DidoxInboxCompleteAcceptService didoxInboxCompleteAcceptService;
     private final DidoxInboxSummaryService didoxInboxSummaryService;
 
     @PostMapping("/sync")
@@ -85,13 +88,23 @@ public class AdminDidoxInboxController {
     }
 
     @PostMapping("/{inboxId}/accept")
-    @Operation(summary = "Accept ЭСФ → приход по вертикали склада")
+    @Operation(summary = "Pharmacy: prepare DRAFT приход (без ACCEPTED). Grocery: use import + complete-accept")
     public ResponseEntity<DidoxAcceptResponse> accept(
         @PathVariable Integer companyId,
         @PathVariable UUID inboxId,
         @Valid @RequestBody DidoxAcceptRequest request
     ) {
         return ResponseEntity.ok(didoxInboxAcceptService.accept(companyId, inboxId, request));
+    }
+
+    @PostMapping("/{inboxId}/complete-accept")
+    @Operation(summary = "После импорта: связать ЭСФ с приходом и поставить ACCEPTED")
+    public ResponseEntity<DidoxAcceptResponse> completeAccept(
+        @PathVariable Integer companyId,
+        @PathVariable UUID inboxId,
+        @Valid @RequestBody DidoxCompleteAcceptRequest request
+    ) {
+        return ResponseEntity.ok(didoxInboxCompleteAcceptService.complete(companyId, inboxId, request));
     }
 }
 

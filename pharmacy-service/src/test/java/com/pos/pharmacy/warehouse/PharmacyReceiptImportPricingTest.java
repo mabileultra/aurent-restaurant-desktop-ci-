@@ -92,7 +92,7 @@ class PharmacyReceiptImportPricingTest {
         when(receipts.findDetailedById(receiptId)).thenReturn(Optional.of(receipt));
 
         var spreadsheet = new UzInvoiceSpreadsheetParser();
-        var grid = new PharmacyImportGridSupport(new UzInvoicePdfParser(spreadsheet), spreadsheet);
+        var grid = new PharmacyImportGridSupport(new UzInvoicePdfParser(spreadsheet), spreadsheet, null);
         var tasnif = mock(PharmacyImportTasnifEnricher.class);
         when(tasnif.apply(any(), anyBoolean(), any()))
             .thenReturn(new PharmacyImportCatalogHints(false, null, null, null));

@@ -25,7 +25,7 @@ class UzInvoicePdfParserUserInvoiceTest {
         Path pdf = Path.of("src/test/resources/import-samples/user-12.pdf");
         byte[] bytes = Files.readAllBytes(pdf);
         UzInvoicePdfParser parser = new UzInvoicePdfParser(new UzInvoiceSpreadsheetParser());
-        PharmacyImportGridSupport support = new PharmacyImportGridSupport(parser, new UzInvoiceSpreadsheetParser());
+        PharmacyImportGridSupport support = new PharmacyImportGridSupport(parser, new UzInvoiceSpreadsheetParser(), null);
         List<List<String>> grid = parser.readGrid(bytes);
         int header = support.findHeaderRow(grid);
         List<List<String>> data = support.dataRows(grid, header);
