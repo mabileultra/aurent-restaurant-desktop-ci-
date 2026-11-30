@@ -14,7 +14,6 @@ import com.pos.integrations.didox.repository.DidoxDocumentReceiptRepository;
 import com.pos.integrations.didox.repository.DidoxInboxDocumentRepository;
 import com.pos.integrations.didox.service.DidoxInboxAcceptService;
 import com.pos.integrations.didox.support.DidoxAcceptStoreGuard;
-import com.pos.integrations.didox.support.DidoxGroceryAcceptWriter;
 import com.pos.security.CurrentUserProvider;
 import com.pos.service.support.CatalogIsolationSupport;
 import com.pos.service.support.TenantAccessSupport;
@@ -28,13 +27,18 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 
+/**
+ * Pharmacy: prepare DRAFT receipt + link (inbox stays NEW until complete-accept).
+ * Grocery: silent accept removed — use import UI then {@code complete-accept}.
+ */
 @Service
 @RequiredArgsConstructor
 public class DidoxInboxAcceptServiceImpl implements DidoxInboxAcceptService {
 
     private static final Set<String> ACCEPTABLE = Set.of(
         DidoxInboxAurentStatus.NEW,
-        DidoxInboxAurentStatus.REVIEW
+        DidoxInboxAurentStatus.REVIEW,
+        DidoxInboxAurentStatus.SIGNED
     );
 
     private final DidoxInboxDocumentRepository inboxRepository;
@@ -42,7 +46,6 @@ public class DidoxInboxAcceptServiceImpl implements DidoxInboxAcceptService {
     private final TenantAccessSupport tenantAccess;
     private final DidoxAcceptStoreGuard storeGuard;
     private final CatalogIsolationSupport catalogIsolation;
-    private final DidoxGroceryAcceptWriter groceryWriter;
     private final DidoxPharmacyAcceptClient pharmacyClient;
     private final CurrentUserProvider currentUserProvider;
 
@@ -63,7 +66,12 @@ public class DidoxInboxAcceptServiceImpl implements DidoxInboxAcceptService {
             if (!cid.equals(link.getCompanyId())) {
                 throw PosExceptions.notFound("DidoxInboxDocument", inboxId);
             }
-            return toResponse(link, true);
+            boolean done = DidoxInboxAurentStatus.ACCEPTED.equals(
+                inboxRepository.findByIdAndCompanyId(inboxId, cid)
+                    .map(DidoxInboxDocument::getAurentStatus)
+                    .orElse(null)
+            );
+            return toResponse(link, done);
         }
 
         DidoxInboxDocument doc = inboxRepository.findByIdAndCompanyId(inboxId, cid)
@@ -76,36 +84,24 @@ public class DidoxInboxAcceptServiceImpl implements DidoxInboxAcceptService {
         }
 
         Store store = storeGuard.requireStore(cid, request.storeId());
-        User user = currentUserProvider.requireCurrentUser();
-        boolean pharmacy = catalogIsolation.isPharmacyStore(store);
-
-        UUID receiptId;
-        String receiptNumber;
-        String receiptStatus;
-        String vertical;
-        if (pharmacy) {
-            vertical = DidoxReceiptVertical.PHARMACY;
-            DidoxPharmacyAcceptClient.Response ph = pharmacyClient.accept(new DidoxPharmacyAcceptClient.Request(
-                cid,
-                user.getId(),
-                store.getId(),
-                doc.getRawJson(),
-                doc.getDidoxDocId(),
-                StringUtils.hasText(doc.getDocNumber()) ? doc.getDocNumber() : doc.getDidoxDocId(),
-                doc.getDocDate(),
-                doc.getContractNumber(),
-                "Didox " + doc.getDidoxDocId()
-            ));
-            receiptId = ph.receiptId();
-            receiptNumber = ph.receiptNumber();
-            receiptStatus = StringUtils.hasText(ph.receiptStatus()) ? ph.receiptStatus() : "DRAFT";
-        } else {
-            vertical = DidoxReceiptVertical.GROCERY;
-            DidoxGroceryAcceptWriter.Result gr = groceryWriter.accept(cid, store.getId(), doc);
-            receiptId = gr.receiptId();
-            receiptNumber = gr.receiptNumber();
-            receiptStatus = gr.receiptStatus();
+        if (!catalogIsolation.isPharmacyStore(store)) {
+            throw PosExceptions.badRequest(
+                "Grocery Didox accept uses invoice import, then POST .../complete-accept"
+            );
         }
+
+        User user = currentUserProvider.requireCurrentUser();
+        DidoxPharmacyAcceptClient.Response ph = pharmacyClient.accept(new DidoxPharmacyAcceptClient.Request(
+            cid,
+            user.getId(),
+            store.getId(),
+            doc.getRawJson(),
+            doc.getDidoxDocId(),
+            StringUtils.hasText(doc.getDocNumber()) ? doc.getDocNumber() : doc.getDidoxDocId(),
+            doc.getDocDate(),
+            doc.getContractNumber(),
+            "Didox " + doc.getDidoxDocId()
+        ));
 
         Instant now = Instant.now();
         DidoxDocumentReceipt link = DidoxDocumentReceipt.builder()
@@ -113,16 +109,14 @@ public class DidoxInboxAcceptServiceImpl implements DidoxInboxAcceptService {
             .companyId(cid)
             .inboxDocumentId(doc.getId())
             .storeId(store.getId())
-            .vertical(vertical)
-            .receiptId(receiptId)
-            .receiptNumber(receiptNumber)
-            .receiptStatus(receiptStatus)
+            .vertical(DidoxReceiptVertical.PHARMACY)
+            .receiptId(ph.receiptId())
+            .receiptNumber(ph.receiptNumber())
+            .receiptStatus(StringUtils.hasText(ph.receiptStatus()) ? ph.receiptStatus() : "DRAFT")
             .createdAt(now)
             .createdByUserId(user.getId())
             .build();
         receiptLinkRepository.save(link);
-
-        doc.setAurentStatus(DidoxInboxAurentStatus.ACCEPTED);
         doc.setUpdatedAt(now);
         inboxRepository.save(doc);
 

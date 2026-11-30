@@ -26,7 +26,8 @@ class PharmacyImportExcelXlsxMoneyTest {
         byte[] bytes = buildXlsx();
         PharmacyImportGridSupport support = new PharmacyImportGridSupport(
             new UzInvoicePdfParser(new UzInvoiceSpreadsheetParser()),
-            new UzInvoiceSpreadsheetParser()
+            new UzInvoiceSpreadsheetParser(),
+            null
         );
         var file = new MockMultipartFile("f", "didox.xlsx",
             "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", bytes);

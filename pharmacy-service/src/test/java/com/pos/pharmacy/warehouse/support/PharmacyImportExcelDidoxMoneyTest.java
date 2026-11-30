@@ -29,7 +29,7 @@ class PharmacyImportExcelDidoxMoneyTest {
     @BeforeEach
     void setUp() {
         UzInvoiceSpreadsheetParser spreadsheet = new UzInvoiceSpreadsheetParser();
-        support = new PharmacyImportGridSupport(new UzInvoicePdfParser(spreadsheet), spreadsheet);
+        support = new PharmacyImportGridSupport(new UzInvoicePdfParser(spreadsheet), spreadsheet, null);
     }
 
     @Test

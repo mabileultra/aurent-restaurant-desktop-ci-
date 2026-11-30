@@ -25,6 +25,17 @@ public interface StockReceiptRepository extends JpaRepository<StockReceipt, UUID
 
     @Query("""
         SELECT r FROM StockReceipt r
+        JOIN FETCH r.store st
+        JOIN FETCH st.company
+        WHERE st.id = :storeId AND r.receiptNumber = :receiptNumber
+        """)
+    Optional<StockReceipt> findByStore_IdAndReceiptNumber(
+        @Param("storeId") Integer storeId,
+        @Param("receiptNumber") String receiptNumber
+    );
+
+    @Query("""
+        SELECT r FROM StockReceipt r
         JOIN r.store st
         LEFT JOIN FETCH r.supplier
         LEFT JOIN FETCH r.store

@@ -30,6 +30,7 @@ public class PharmacyImportGridSupport {
 
     private final UzInvoicePdfParser pdfParser;
     private final UzInvoiceSpreadsheetParser spreadsheetParser;
+    private final PharmacyImportJsonGridReader jsonGridReader;
 
     public List<List<String>> readGrid(MultipartFile file) {
         if (file == null || file.isEmpty()) {
@@ -43,6 +44,9 @@ public class PharmacyImportGridSupport {
         }
         String name = file.getOriginalFilename() != null ? file.getOriginalFilename().toLowerCase(Locale.ROOT) : "";
         try {
+            if (jsonGridReader.supports(bytes, name)) {
+                return normalize(jsonGridReader.readGrid(bytes));
+            }
             if (UzInvoicePdfParser.looksLikePdf(bytes) || name.endsWith(".pdf")) {
                 List<List<String>> grid = pdfParser.readGrid(bytes);
                 if (grid.isEmpty()) {
