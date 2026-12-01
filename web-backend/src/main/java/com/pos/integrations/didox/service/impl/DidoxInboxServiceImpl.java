@@ -10,7 +10,7 @@ import com.pos.integrations.didox.entity.DidoxInboxDocument;
 import com.pos.integrations.didox.repository.DidoxInboxDocumentRepository;
 import com.pos.integrations.didox.service.DidoxInboxService;
 import com.pos.integrations.didox.support.DidoxActiveConnection;
-import com.pos.integrations.didox.support.DidoxInboxMapper;
+import com.pos.integrations.didox.support.DidoxInboxResponseFactory;
 import com.pos.integrations.didox.support.DidoxInboxSyncRunner;
 import com.pos.service.support.TenantAccessSupport;
 import lombok.RequiredArgsConstructor;
@@ -29,6 +29,7 @@ public class DidoxInboxServiceImpl implements DidoxInboxService {
     private final DidoxInboxDocumentRepository inboxRepository;
     private final TenantAccessSupport tenantAccess;
     private final DidoxInboxSyncRunner syncRunner;
+    private final DidoxInboxResponseFactory inboxResponseFactory;
 
     @Override
     @Transactional
@@ -44,8 +45,9 @@ public class DidoxInboxServiceImpl implements DidoxInboxService {
     @Transactional(readOnly = true)
     public Page<DidoxInboxDocumentResponse> list(Integer companyId, Pageable pageable) {
         Integer id = requireCompany(companyId);
-        return inboxRepository.findByCompanyIdOrderByDocDateDescFetchedAtDesc(id, pageable)
-            .map(DidoxInboxMapper::toResponse);
+        return inboxResponseFactory.mapPage(
+            inboxRepository.findByCompanyIdOrderByDocDateDescFetchedAtDesc(id, pageable)
+        );
     }
 
     @Override
@@ -54,7 +56,7 @@ public class DidoxInboxServiceImpl implements DidoxInboxService {
         Integer id = requireCompany(companyId);
         DidoxInboxDocument row = inboxRepository.findByIdAndCompanyId(inboxId, id)
             .orElseThrow(() -> PosExceptions.notFound("DidoxInboxDocument", inboxId));
-        return new DidoxInboxDetailResponse(DidoxInboxMapper.toResponse(row), row.getRawJson());
+        return new DidoxInboxDetailResponse(inboxResponseFactory.of(row), row.getRawJson());
     }
 
     private Integer requireCompany(Integer companyId) {

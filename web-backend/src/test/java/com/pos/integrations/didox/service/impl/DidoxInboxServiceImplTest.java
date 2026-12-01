@@ -7,6 +7,7 @@ import com.pos.integrations.didox.dto.DidoxSyncResultResponse;
 import com.pos.integrations.didox.entity.DidoxConnection;
 import com.pos.integrations.didox.repository.DidoxInboxDocumentRepository;
 import com.pos.integrations.didox.support.DidoxActiveConnection;
+import com.pos.integrations.didox.support.DidoxInboxResponseFactory;
 import com.pos.integrations.didox.support.DidoxInboxSyncRunner;
 import com.pos.service.support.TenantAccessSupport;
 import org.junit.jupiter.api.BeforeEach;
@@ -32,13 +33,15 @@ class DidoxInboxServiceImplTest {
     private TenantAccessSupport tenantAccess;
     @Mock
     private DidoxInboxSyncRunner syncRunner;
+    @Mock
+    private DidoxInboxResponseFactory inboxResponseFactory;
 
     private DidoxInboxServiceImpl service;
 
     @BeforeEach
     void setUp() {
         service = new DidoxInboxServiceImpl(
-            activeConnection, inboxRepository, tenantAccess, syncRunner
+            activeConnection, inboxRepository, tenantAccess, syncRunner, inboxResponseFactory
         );
     }
 
