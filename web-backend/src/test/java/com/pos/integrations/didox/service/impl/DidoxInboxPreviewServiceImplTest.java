@@ -8,8 +8,10 @@ import com.pos.integrations.didox.domain.DidoxPreviewMatchStatus;
 import com.pos.integrations.didox.dto.DidoxInboxPreviewResponse;
 import com.pos.integrations.didox.entity.DidoxInboxDocument;
 import com.pos.integrations.didox.repository.DidoxInboxDocumentRepository;
+import com.pos.integrations.didox.repository.DidoxDocumentReceiptRepository;
 import com.pos.integrations.didox.support.DidoxGroceryLineMatcher;
 import com.pos.integrations.didox.support.DidoxInboxLineParser;
+import com.pos.integrations.didox.support.DidoxInboxResponseFactory;
 import com.pos.integrations.didox.support.DidoxPharmacyLinePreview;
 import com.pos.repository.StoreRepository;
 import com.pos.service.support.CatalogIsolationSupport;
@@ -41,6 +43,8 @@ class DidoxInboxPreviewServiceImplTest {
     private TenantAccessSupport tenantAccess;
     @Mock
     private ProductByScanVariantsFinder byScan;
+    @Mock
+    private DidoxDocumentReceiptRepository receiptLinkRepository;
 
     private DidoxInboxPreviewServiceImpl service;
     private final CatalogIsolationSupport isolation = new CatalogIsolationSupport();
@@ -56,7 +60,8 @@ class DidoxInboxPreviewServiceImplTest {
             isolation,
             parser,
             grocery,
-            new DidoxPharmacyLinePreview()
+            new DidoxPharmacyLinePreview(),
+            new DidoxInboxResponseFactory(receiptLinkRepository)
         );
     }
 

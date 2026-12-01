@@ -17,5 +17,9 @@ public record DidoxInboxDocumentResponse(
     String contractNumber,
     BigDecimal totalWithVat,
     String aurentStatus,
-    Instant fetchedAt
+    Instant fetchedAt,
+    UUID receiptId,
+    String receiptNumber,
+    String receiptStatus,
+    Integer receiptStoreId
 ) {}

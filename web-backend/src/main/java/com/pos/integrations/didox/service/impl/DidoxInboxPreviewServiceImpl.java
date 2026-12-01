@@ -9,7 +9,7 @@ import com.pos.integrations.didox.repository.DidoxInboxDocumentRepository;
 import com.pos.integrations.didox.service.DidoxInboxPreviewService;
 import com.pos.integrations.didox.support.DidoxGroceryLineMatcher;
 import com.pos.integrations.didox.support.DidoxInboxLineParser;
-import com.pos.integrations.didox.support.DidoxInboxMapper;
+import com.pos.integrations.didox.support.DidoxInboxResponseFactory;
 import com.pos.integrations.didox.support.DidoxPharmacyLinePreview;
 import com.pos.repository.StoreRepository;
 import com.pos.service.support.CatalogIsolationSupport;
@@ -35,6 +35,7 @@ public class DidoxInboxPreviewServiceImpl implements DidoxInboxPreviewService {
     private final DidoxInboxLineParser lineParser;
     private final DidoxGroceryLineMatcher groceryMatcher;
     private final DidoxPharmacyLinePreview pharmacyPreview;
+    private final DidoxInboxResponseFactory inboxResponseFactory;
 
     @Override
     public DidoxInboxPreviewResponse preview(Integer companyId, UUID inboxId, Integer storeId) {
@@ -69,7 +70,7 @@ public class DidoxInboxPreviewServiceImpl implements DidoxInboxPreviewService {
         }
 
         return new DidoxInboxPreviewResponse(
-            DidoxInboxMapper.toResponse(doc),
+            inboxResponseFactory.of(doc),
             store.getId(),
             store.getName(),
             store.getBusinessType(),
